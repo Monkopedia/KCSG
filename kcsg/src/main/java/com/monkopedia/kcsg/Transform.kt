@@ -37,6 +37,7 @@ package com.monkopedia.kcsg
 import com.monkopedia.kcsg.ext.vvecmath.Matrix4d
 import com.monkopedia.kcsg.ext.vvecmath.Plane
 import kotlin.math.PI
+import kotlin.math.abs
 import kotlin.math.cos
 import kotlin.math.sin
 
@@ -204,6 +205,20 @@ class Transform {
             val axis: Vector3d = c.normalized()
             val angle: Double = a.angle(b)
             rot(Vector3d.ZERO, axis, angle)
+        } else if (a.dot(b) < 0) {
+            // Anti-parallel: the cross product vanishes, but a half turn is needed. Turn
+            // 180 degrees about an axis perpendicular to a, chosen deterministically by
+            // crossing a with the unit axis least parallel to it. A half turn has no
+            // handedness, so this is independent of the rotation-direction convention.
+            val ax = abs(a.x)
+            val ay = abs(a.y)
+            val az = abs(a.z)
+            val leastParallel = when {
+                ax <= ay && ax <= az -> Vector3d.X_ONE
+                ay <= az -> Vector3d.Y_ONE
+                else -> Vector3d.Z_ONE
+            }
+            rot(Vector3d.ZERO, a.crossed(leastParallel), 180.0)
         }
         return this
     }
