@@ -71,7 +71,7 @@ class BreadBoardConnector {
             // save union as stl
             FileUtil.write(
                 Path("bread-board-connector-tmp.stl"), arConnect.toCSG().transformed(
-                    Transform.unity().mirror(Plane.XY_PLANE).rotY(180.0)
+                    Transform.unity().mirror(Plane.XY_PLANE).rotY(-180.0)
                 ).toStlString()
             )
         }

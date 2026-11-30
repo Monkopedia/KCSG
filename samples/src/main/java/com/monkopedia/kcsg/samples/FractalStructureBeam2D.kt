@@ -31,7 +31,7 @@ class FractalStructureBeam2D {
         val a = stop.y - start.y
         val alpha = asin(a / l) * 180.0 / Math.PI
         println("level: $i alpha: $alpha : $start : $stop : l(c) = $l : a = $a")
-        val localToGlobalTransform = Transform.unity().rotZ(-alpha).translate(start)
+        val localToGlobalTransform = Transform.unity().rotZ(alpha).translate(start)
         val nextB = b / 5.0
         val innerStart = Vector3d.ZERO
         val innerStop = Vector3d.xy(l, 0.0)

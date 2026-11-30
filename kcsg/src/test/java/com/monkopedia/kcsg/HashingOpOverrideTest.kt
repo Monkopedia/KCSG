@@ -309,24 +309,25 @@ class HashingOpOverrideTest {
             return override.hash()
         }
 
+        // Re-pinned for kcsg-hash-v3, which adds the rotation-convention tag (#112).
         assertEquals(
-            "c82651946692aa884043eaa0fb3b82d0c8c3bda1e8323d4bd6780d3bc70dda2c",
+            "db1f4cf70ee19b4900c85a9b89cbcde62774214e40713c95ec39585025dcdae6",
             hashOf(Cube(2.0)),
         )
         assertEquals(
-            "ffe93d90d5374fd46ee1535e903ccd96eb4f39729718b6b8c5e04c324204e63a",
+            "9583715ff819e217fb034862aea2b5efbaf4a075aaa3281917738e95cd1d6251",
             hashOf(Cylinder(1.0, 2.0, 16)),
         )
         assertEquals(
-            "57b3d3ccf1e01dd41143649d3d1c474ee7b5d50c7f1bbebee91c01385738279d",
+            "48dddddf82b9554e3261e8983fc7a84e592cfe2312bb9c68fdf4832193ddb564",
             hashOf(Sphere(1.0, 16, 8, Vector3d.ZERO)),
         )
         assertEquals(
-            "f9ddefb837e9e06a959f6121ca7e1434fece4112df1c2c6a908bff7041bac69e",
+            "742cfb8c2e584b64dac531a6b02cd11466fe70a241247b162a0bd1aa79817f35",
             hashOf(RoundedCube(cornerRadius = 0.3, resolution = 4)),
         )
         assertEquals(
-            "d3bdd525c8d4e3218882b13b3e4beaa5ca4c030c3d6e5dfc3ce639703a7599c1",
+            "8b4b598fccc553d51bca782e2fb4ddc450750de0576265772a7d2886210e7382",
             hashOf(
                 Polyhedron(
                     points = listOf(
@@ -345,18 +346,47 @@ class HashingOpOverrideTest {
             ),
         )
         assertEquals(
-            "bfeae79a7d3a4c17e24c0620dc6cae114238eb50eef2fd6cd1f85c3a0c74cfbe",
+            "91289f2c6fb85e17fe9dff2c611fc5d374cac0f9bbbc57184af17261cea3fe02",
             hashOf(Transform.unity().translate(1.0, 2.0, 3.0)),
         )
         assertEquals(
-            "d5fcd8e199ad899d722d3ef699b59f2b60cc192d990618f880f5a18a9ede4338",
+            "708d479b3ceb0079397c2e055b95517c931721963e04c65ad9a133eb845bd287",
             hashOf(Vector3d.xyz(4.0, 5.0, 6.0)),
         )
         // pins the String and CSG-geometry encodings (both changed for #79)
         assertEquals(
-            "957086f2b22604bfef5621feb53bc5810dc29134b28c9cc0f1422a45b1cf2087",
+            "b4062a509374642748224048d9702f07671ceaccaa7359311a98ba31b53671dd",
             hashOf("name", CSG.withOverride(null) { Cube(1.0).toCSG() }),
         )
+    }
+
+    @Test
+    @Suppress("DEPRECATION")
+    fun rotationConventionIsPartOfTheKey() {
+        fun keys(): Pair<String, String> {
+            val plain = HashingOpOverride().apply { operation("test", Cube(2.0)) }.hash()
+            val rotated = HashingOpOverride().apply {
+                val placeholder = operation("toCSG", Cube(2.0))
+                operation("transformed", placeholder, Transform.unity().rotZ(30.0))
+            }.hash()
+            return plain to rotated
+        }
+        try {
+            Transform.legacyRotation = false
+            val (currentPlain, currentRotated) = keys()
+            Transform.legacyRotation = true
+            val (legacyPlain, legacyRotated) = keys()
+            // Even an op sequence with no rotation at all must not share a key across modes:
+            // the convention is folded in up front, not inferred from the matrices (#112).
+            assertNotEquals(currentPlain, legacyPlain)
+            assertNotEquals(currentRotated, legacyRotated)
+            // Each mode is still deterministic.
+            assertEquals(legacyPlain, keys().first)
+            Transform.legacyRotation = false
+            assertEquals(currentPlain, keys().first)
+        } finally {
+            Transform.legacyRotation = false
+        }
     }
 
     private data class UnknownType(

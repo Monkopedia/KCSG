@@ -24,7 +24,7 @@ object BraceletGenerator {
         var sphere = Sphere(Vector3d.ZERO, sphereRadius, 64, 64).toCSG()
         val spaceRadius = 1.0
         val spaceProt = Cylinder(spaceRadius * 1, sphereRadius * 2, 16).toCSG()
-            .transformed(Transform.unity().translate(0.0, 0.0, -sphereRadius).rotZ(45.0))
+            .transformed(Transform.unity().translate(0.0, 0.0, -sphereRadius).rotZ(-45.0))
         var spaces: CSG? = null
         val step = 360.0 / 20
         var i = 0.0
@@ -32,7 +32,7 @@ object BraceletGenerator {
             val sp = spaceProt.transformed(
                 Transform.unity().translate(sphereRadius - spaceRadius * 0.98, 0.0, 0.0)
             ).transformed(
-                Transform.unity().rotZ(i)
+                Transform.unity().rotZ(-i)
             )
             spaces = spaces?.union(sp) ?: sp
             i += step

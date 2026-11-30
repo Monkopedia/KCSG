@@ -36,6 +36,23 @@ class DslTransformExtensionsTest {
     }
 
     @Test
+    fun csgRotMatchesOpenScadRotate() {
+        // A small box centred on (1, 2, 3). OpenSCAD (pinned oracle build) renders
+        // rotate([90, 90, 0]) translate([1, 2, 3]) cube(0.002, center = true) centred on
+        // (2, -3, -1), and rotate([0, 0, 90]) of a box at (1, 0, 0) centred on (0, 1, 0) (#112).
+        val probe = Cube(Vector3d.xyz(1.0, 2.0, 3.0), Vector3d.xyz(0.002, 0.002, 0.002)).toCSG()
+        val center = probe.rot(90.0, 90.0, 0.0).bounds.center
+        assertEquals(2.0, center.x, 1e-9)
+        assertEquals(-3.0, center.y, 1e-9)
+        assertEquals(-1.0, center.z, 1e-9)
+
+        val onX = Cube(Vector3d.xyz(1.0, 0.0, 0.0), Vector3d.xyz(0.002, 0.002, 0.002)).toCSG()
+        val listCenter = listOf(onX).rot(z = 90.0).single().bounds.center
+        assertEquals(0.0, listCenter.x, 1e-9)
+        assertEquals(1.0, listCenter.y, 1e-9)
+    }
+
+    @Test
     fun csgTranslateScaleAndRotExtensions() {
         val base = Cube(center = Vector3d.ZERO, dimensions = Vector3d.xyz(2.0, 4.0, 2.0)).toCSG()
 

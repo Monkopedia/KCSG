@@ -52,10 +52,10 @@ class QuadrocopterCross {
             .transformed(Transform.unity().translateZ(armHeight / 2.0))
         arm = Cylinder(armHeight / 2.0, holderCubeDepth, 32).toCSG()
             .transformed(
-                Transform.unity().rotX(90.0).translate(0.0, 0.0, -holderCubeDepth / 2.0)
+                Transform.unity().rotX(-90.0).translate(0.0, 0.0, -holderCubeDepth / 2.0)
                     .scaleX(armScaleFactor)
             ).union(arm)
-        val holder = armCube.union(arm).transformed(Transform.unity().rotZ(90.0))
+        val holder = armCube.union(arm).transformed(Transform.unity().rotZ(-90.0))
         val sideArmHight = 150 / 2.0
         val sideArmGroundDist = 25.0
         val sideArmRadius = armHeight / 6.0
@@ -86,16 +86,16 @@ class QuadrocopterCross {
             cornerRadius = 10.0
             resolution = 16
         }.toCSG()
-            .transformed(Transform.unity().rotZ(45.0)).transformed(Transform.unity().scaleY(3.0))
+            .transformed(Transform.unity().rotZ(-45.0)).transformed(Transform.unity().scaleY(3.0))
             .transformed(
                 Transform.unity().translate(
                     innerHoleRadius + distToInnerHole, 0.0, -armHeight / 2.0
                 )
             )
-            .transformed(Transform.unity().rotZ(-45.0))
+            .transformed(Transform.unity().rotZ(45.0))
         var quarters = quarterPrototype.copy()
         for (i in 1..3) {
-            val rotTransform = Transform.unity().rotZ((i * 90).toDouble())
+            val rotTransform = Transform.unity().rotZ(-((i * 90).toDouble()))
             armHolders = armHolders.union(armHolderPrototype.transformed(rotTransform))
             quarters = quarters.union(quarterPrototype.transformed(rotTransform))
         }

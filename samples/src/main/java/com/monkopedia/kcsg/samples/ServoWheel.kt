@@ -61,7 +61,7 @@ class ServoWheel {
                 minorArmThickness,
                 minorArmLength,
                 minorArmHeight
-            ).transformed(Transform.unity().rotZ(dt * i))
+            ).transformed(Transform.unity().rotZ(-(dt * i)))
             arms = arms?.union(arm) ?: arm
         }
         var sHead = servoHead.servoHeadFemale()
@@ -107,9 +107,9 @@ class ServoWheel {
             Vector3d.xy(minorArmLegth - headDiameter * 0.5 - headThickness * 0.5, thickness),
             Vector3d.xy(headDiameter * 0.5 + headThickness * 0.5, minorArmHeight + thickness * 0.5)
         ).transformed(
-            Transform.unity().rot(-90.0, 0.0, 0.0).translateZ(-minorArmThickness * 0.5)
+            Transform.unity().rotX(90.0).translateZ(-minorArmThickness * 0.5)
         )
-        minorArm = minorArm!!.transformed(Transform.unity().rotZ(-90.0))
+        minorArm = minorArm!!.transformed(Transform.unity().rotZ(90.0))
         return mainArm.union(minorArm)
     }
 

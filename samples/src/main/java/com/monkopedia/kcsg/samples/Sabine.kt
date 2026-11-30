@@ -50,7 +50,7 @@ class Sabine {
                 0.1 + fractW * Math.random(),
                 fractL * Math.random(),
                 fractD
-            ).noCenter().toCSG().transformed(Transform.unity().rotZ(-angleZ).rotX(-angleX))
+            ).noCenter().toCSG().transformed(Transform.unity().rotZ(angleZ).rotX(angleX))
             val x = -w / 2.0 + Math.random() * (w - 2)
             val y = -h / 2.0 + Math.random() * (h - 2)
             fracture1 = fracture1.transformed(Transform.unity().translate(x, y, 0.0))

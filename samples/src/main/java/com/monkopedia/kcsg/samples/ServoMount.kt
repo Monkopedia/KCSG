@@ -51,7 +51,7 @@ class ServoMount {
 
     fun toCSG(): CSG {
         val bm1 = boardMount().transformed(
-            Transform.unity().rotY(90.0).rotZ(90.0)
+            Transform.unity().rotY(-90.0).rotZ(-90.0)
                 .translate(borderThickness, borderThickness, -boardHolderLength + borderThickness)
         )
         val bm2 = bm1.transformed(

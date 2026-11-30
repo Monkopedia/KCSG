@@ -44,7 +44,7 @@ class PolyMailTile {
         val step = 360.0 / numEdges
         val initialRot = step * 0.5
         val mainPrism = Cylinder(radius, thickness, numEdges).toCSG()
-            .transformed(Transform.unity().translateZ(-thickness * 0.5).rotZ(initialRot))
+            .transformed(Transform.unity().translateZ(-thickness * 0.5).rotZ(-initialRot))
         val hingePrototype =
             Hinge().setJointRadius(jointRadius).setJointLength(pinThickness)
                 .setConeLength(coneLength)
@@ -57,7 +57,7 @@ class PolyMailTile {
                 min(hingeBounds.y, thickness), hingeBounds.z
             ).toCSG()
         )
-        hinge1 = hinge1.transformed(Transform.unity().rotX(90.0))
+        hinge1 = hinge1.transformed(Transform.unity().rotX(-90.0))
         val pin = Cube(
             pinLength + hingePrototype.jointRadius,
             pinThickness,
@@ -74,7 +74,7 @@ class PolyMailTile {
         val hinges: MutableList<CSG> = ArrayList()
         hinges.add(hinge1)
         for (i in 1 until numEdges) {
-            val hinge = hinge1.transformed(Transform.unity().rotZ(i * step))
+            val hinge = hinge1.transformed(Transform.unity().rotZ(-(i * step)))
             hinges.add(hinge)
         }
         var hingeHole1 = hinge1.transformed(
@@ -92,12 +92,12 @@ class PolyMailTile {
 
         // TODO get rid of this
         if (numEdges % 2 != 0) {
-            hingeHole1 = hingeHole1.transformed(Transform.unity().rotZ(initialRot))
+            hingeHole1 = hingeHole1.transformed(Transform.unity().rotZ(-initialRot))
         }
         val hingeHoles: MutableList<CSG> = ArrayList()
         hingeHoles.add(hingeHole1)
         for (i in 1 until numEdges) {
-            val hole = hingeHole1.transformed(Transform.unity().rotZ(i * step))
+            val hole = hingeHole1.transformed(Transform.unity().rotZ(-(i * step)))
             hingeHoles.add(hole)
         }
         val malePart = mainPrism.union(hinges)
@@ -108,7 +108,7 @@ class PolyMailTile {
                 combinedPart.union(hinges[i])
             } else {
                 combinedPart.difference(
-                    hingeHoles[i].transformed(Transform.unity().rotZ(step))
+                    hingeHoles[i].transformed(Transform.unity().rotZ(-step))
                 )
             }
         }

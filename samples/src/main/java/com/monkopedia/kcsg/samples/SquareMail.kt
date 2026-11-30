@@ -39,7 +39,7 @@ class SquareMail {
                 min(hingeBounds.y, d), hingeBounds.z
             ).toCSG()
         )
-        hinge1 = hinge1.transformed(Transform.unity().rotX(90.0))
+        hinge1 = hinge1.transformed(Transform.unity().rotX(-90.0))
         val pin = Cube(
             pinLength + hingePrototype.jointRadius,
             pinThickness, d
@@ -51,7 +51,7 @@ class SquareMail {
                     + pinLength
             )
         )
-        val hinge2 = hinge1.transformed(Transform.unity().rotZ(90.0))
+        val hinge2 = hinge1.transformed(Transform.unity().rotZ(-90.0))
         var hingeHole1 = hinge1.transformed(
             Transform.unity().translateX(
                 -w * 0.5 - hingePrototype.jointRadius
@@ -64,7 +64,7 @@ class SquareMail {
                 -w * 0.5 + jointRadius * hingeHoleScale
             )
         )
-        val hingeHole2 = hingeHole1.transformed(Transform.unity().rotZ(90.0))
+        val hingeHole2 = hingeHole1.transformed(Transform.unity().rotZ(-90.0))
         val part = mainCube.union(hinge1, hinge2).difference(hingeHole1, hingeHole2)
         val partBounds = part.bounds.bounds
         var result: CSG? = null

@@ -109,6 +109,17 @@ module mirrored_intersection() {
     }
 }
 
+// Off-origin parts under non-symmetric rotations, so +angle and -angle give different
+// geometry and bounds. The second part uses a three-axis rotate, which also pins the
+// composition order (X first, then Y, then Z about fixed axes). See #112.
+module signed_rotation_union() {
+    union() {
+        cube([2.2, 2.2, 2.2], center = true);
+        rotate([0, 0, 35]) translate([1.6, 0, 0]) cube([1.2, 0.4, 0.5], center = true);
+        rotate([25, 50, 20]) translate([0, 0, 1.5]) cube([0.4, 0.6, 0.8], center = true);
+    }
+}
+
 if (scenario == "disjoint_union") {
     disjoint_union();
 } else if (scenario == "overlap_intersection") {
@@ -133,6 +144,8 @@ if (scenario == "disjoint_union") {
     extrude_profile_difference();
 } else if (scenario == "mirrored_intersection") {
     mirrored_intersection();
+} else if (scenario == "signed_rotation_union") {
+    signed_rotation_union();
 } else {
     assert(false, str("Unknown scenario: ", scenario));
 }

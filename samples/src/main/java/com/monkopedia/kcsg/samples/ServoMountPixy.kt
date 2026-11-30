@@ -52,7 +52,7 @@ class ServoMountPixy {
     }
 
     fun toCSG(): CSG {
-        val bm1Transform = Transform.unity().rotY(90.0).rotZ(90.0)
+        val bm1Transform = Transform.unity().rotY(-90.0).rotZ(-90.0)
             .translate(borderThickness, borderThickness, -boardHolder1Length + borderThickness)
         val bm1 = boardMount1().transformed(bm1Transform)
         val bm2Transform =

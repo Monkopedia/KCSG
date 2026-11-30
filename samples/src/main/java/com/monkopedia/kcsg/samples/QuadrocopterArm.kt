@@ -58,14 +58,13 @@ class QuadrocopterArm {
                 )
             )
             cyl = cyl.transformed(
-                Transform.unity().translateX(cyl.bounds.bounds.z / 2.0).rotY(90.0)
+                Transform.unity().translateX(cyl.bounds.bounds.z / 2.0).rotY(-90.0)
             )
             cyl = cyl.transformed(
-                Transform.unity().rot(
-                    Math.random() * maxXRot,
-                    Math.random() * maxYRot,
-                    Math.random() * maxZRot
-                )
+                Transform.unity()
+                    .rotX(-(Math.random() * maxXRot))
+                    .rotY(-(Math.random() * maxYRot))
+                    .rotZ(-(Math.random() * maxZRot))
             )
             cyl = cyl.transformed(
                 Transform.unity().translate(
@@ -180,7 +179,7 @@ class QuadrocopterArm {
             innerTubeOffset,
             armCubeThickness
         ).transformed(
-            Transform.unity().rotX(90.0).rotY(90.0)
+            Transform.unity().rotX(-90.0).rotY(-90.0)
         )
         val enginePlatformSphere = Sphere(engineRadius * 1.1, 64, 32).toCSG()
             .transformed(Transform.unity().scaleX(2.0).translateZ(armThickness * 0.5))
@@ -203,7 +202,7 @@ class QuadrocopterArm {
             mainArm.difference(enginePlatformSphere).union(enginePlatform).difference(mainHole)
 
         //double armHeight = mainArm.getBounds().getBounds().x;
-        return mainArm.transformed(Transform.unity().rotX(90.0).rotZ(90.0))
+        return mainArm.transformed(Transform.unity().rotX(-90.0).rotZ(-90.0))
     }
 
     private fun enginePlatform(
@@ -228,22 +227,22 @@ class QuadrocopterArm {
         val screwHole1 =
             screwHolePrototype.transformed(Transform.unity().translateX(screwDistanceBig))
                 .transformed(
-                    Transform.unity().rotZ(-45.0)
+                    Transform.unity().rotZ(45.0)
                 )
         val screwHole2 =
             screwHolePrototype.transformed(Transform.unity().translateX(screwDistanceBig))
                 .transformed(
-                    Transform.unity().rotZ(135.0)
+                    Transform.unity().rotZ(-135.0)
                 )
         val screwHole3 =
             screwHolePrototype.transformed(Transform.unity().translateX(screwDistanceSmall))
                 .transformed(
-                    Transform.unity().rotZ(45.0)
+                    Transform.unity().rotZ(-45.0)
                 )
         val screwHole4 =
             screwHolePrototype.transformed(Transform.unity().translateX(screwDistanceSmall))
                 .transformed(
-                    Transform.unity().rotZ(-135.0)
+                    Transform.unity().rotZ(135.0)
                 )
         var washerPrototype = Cylinder(screwRadius + washerWallThickness, washerHeight, 16).toCSG()
         val washerHole = washerPrototype.copy()
@@ -253,40 +252,40 @@ class QuadrocopterArm {
             .transformed(Transform.unity().translateZ(-washerHeight))
         val washer1 =
             washerPrototype.transformed(Transform.unity().translateX(screwDistanceBig)).transformed(
-                Transform.unity().rotZ(-45.0)
+                Transform.unity().rotZ(45.0)
             )
         val washer2 =
             washerPrototype.transformed(Transform.unity().translateX(screwDistanceBig)).transformed(
-                Transform.unity().rotZ(135.0)
+                Transform.unity().rotZ(-135.0)
             )
         val washer3 = washerPrototype.transformed(Transform.unity().translateX(screwDistanceSmall))
             .transformed(
-                Transform.unity().rotZ(45.0)
+                Transform.unity().rotZ(-45.0)
             )
         val washer4 = washerPrototype.transformed(Transform.unity().translateX(screwDistanceSmall))
             .transformed(
-                Transform.unity().rotZ(-135.0)
+                Transform.unity().rotZ(135.0)
             )
         val washerHole1 =
             washerHole.transformed(Transform.unity().translateX(screwDistanceBig)).transformed(
-                Transform.unity().rotZ(-45.0)
+                Transform.unity().rotZ(45.0)
             ).transformed(Transform.unity().translateZ(-washerHeight * 2))
         val washerHole2 =
             washerHole.transformed(Transform.unity().translateX(screwDistanceBig)).transformed(
-                Transform.unity().rotZ(135.0)
+                Transform.unity().rotZ(-135.0)
             ).transformed(Transform.unity().translateZ(-washerHeight * 2))
         val washerHole3 =
             washerHole.transformed(Transform.unity().translateX(screwDistanceSmall)).transformed(
-                Transform.unity().rotZ(45.0)
+                Transform.unity().rotZ(-45.0)
             ).transformed(Transform.unity().translateZ(-washerHeight * 2))
         val washerHole4 =
             washerHole.transformed(Transform.unity().translateX(screwDistanceSmall)).transformed(
-                Transform.unity().rotZ(-135.0)
+                Transform.unity().rotZ(135.0)
             ).transformed(Transform.unity().translateZ(-washerHeight * 2))
 
 //        CSG hullCube = new RoundedCube(20,5,3.8).cornerRadius(1).toCSG().transformed(Transform.unity().translate(-10,-2.5,-3.8/2.0-enginePlatformThickness));
         val hullCube = Cylinder(3.0, 20.0, 16).toCSG()
-            .transformed(Transform.unity().rotY(90.0))
+            .transformed(Transform.unity().rotY(-90.0))
             .transformed(Transform.unity().translate(0.0, 0.0, -2.0))
         enginePlatform = enginePlatform.union(hullCube).hull()
             .difference(washerHole1, washerHole2, washerHole3, washerHole4)
@@ -314,9 +313,9 @@ class QuadrocopterArm {
                 Cylinder(sideArmRadius, sideArmLength + sideArmRadius, 16)
                     .toCSG()
                     .transformed(
-                        Transform.unity().rotY(90.0)
+                        Transform.unity().rotY(-90.0)
                             .scaleX(sideArmShrinkFactor)
-                    ).transformed(Transform.unity().rotZ(alpha))
+                    ).transformed(Transform.unity().rotZ(-alpha))
                     .transformed(
                         Transform.unity().translateX(-length + sideArmHight)
                     )
@@ -351,7 +350,7 @@ class QuadrocopterArm {
                 subCylinder.transformed(
                     Transform.unity().mirror(Plane.XZ_PLANE)
                 )
-            ).transformed(Transform.unity().rotY(90.0).rotZ(180.0).rotX(90.0))
+            ).transformed(Transform.unity().rotY(-90.0).rotZ(-180.0).rotX(-90.0))
         }
 
         fun sideArms(
@@ -370,9 +369,9 @@ class QuadrocopterArm {
                 Cylinder(sideArmRadius, sideArmLength + sideArmRadius, 16)
                     .toCSG()
                     .transformed(
-                        Transform.unity().rotY(90.0)
+                        Transform.unity().rotY(-90.0)
                             .scaleX(sideArmShrinkFactor)
-                    ).transformed(Transform.unity().rotZ(alpha))
+                    ).transformed(Transform.unity().rotZ(-alpha))
                     .transformed(Transform.unity().translateX(sideArmHight))
             subCylinder = subCylinder.difference(
                 Cube(

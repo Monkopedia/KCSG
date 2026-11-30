@@ -84,12 +84,12 @@ fun KcsgBuilder.buildArduinoMount() {
         val second = cube {
             dimensions = xyz(bottomWidth / 2 + 10, 3.0, bottomThickness)
         }.transform {
-            rotZ(37.8).translate(x = bottomWidth / 4 + 5, z = bottomThickness / 2)
+            rotZ(-37.8).translate(x = bottomWidth / 4 + 5, z = bottomThickness / 2)
         }
         val third = cube {
             dimensions = xyz(bottomWidth / 2 + 10, 3.0, bottomThickness)
         }.transform {
-            rotZ(-37.8).translate(x = bottomWidth / 4 + 5, z = bottomThickness / 2)
+            rotZ(37.8).translate(x = bottomWidth / 4 + 5, z = bottomThickness / 2)
         }
         first + second + third
     }
@@ -113,7 +113,7 @@ fun KcsgBuilder.buildArduinoMount() {
         }
         val first = firstA + firstB
         val second = first.transform {
-            rotX(180.0).translateZ(-bottomThickness)
+            rotX(-180.0).translateZ(-bottomThickness)
         }
         first + second
     }

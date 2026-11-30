@@ -20,10 +20,10 @@ class TriMail {
             .setConeLength(1.8)
         val hingeHoleScale = tile.hingeHoleScale
         val malePart = tile.setMale().toCSG().transformed(
-            Transform.unity().rotZ(360.0 / numEdges * 0.75)
+            Transform.unity().rotZ(-(360.0 / numEdges * 0.75))
         )
         val femalePart = tile.setFemale().toCSG().transformed(
-            Transform.unity().rotZ(360.0 / numEdges * 0.25)
+            Transform.unity().rotZ(-(360.0 / numEdges * 0.25))
         )
         var result: CSG? = null
         for (y in 0 until numY) {

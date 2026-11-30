@@ -70,7 +70,7 @@ class LeapMotionCase {
         val outline = outline(w, h, d + caseThickness, arc, caseThickness, arcRes)
         val cyl = Cylinder(grabSpace / 2.0, h + caseThickness * 2, arcRes).toCSG()
             .transformed(
-                Transform.unity().rotX(90.0).translate(
+                Transform.unity().rotX(-90.0).translate(
                     outline.bounds.bounds.x / 2.0 - caseThickness,
                     -d,
                     -caseThickness
@@ -97,12 +97,12 @@ class LeapMotionCase {
     }
 
     private fun pegToFront(): CSG {
-        return peg().transformed(Transform.unity().rotX(-90.0).rotY(-90.0))
+        return peg().transformed(Transform.unity().rotX(90.0).rotY(90.0))
             .transformed(Transform.unity().translateX(-pegWidth / 2.0))
     }
 
     private fun pegToBack(): CSG {
-        return peg().transformed(Transform.unity().rotX(-90.0).rotY(90.0))
+        return peg().transformed(Transform.unity().rotX(90.0).rotY(-90.0))
             .transformed(Transform.unity().translateX(-pegWidth / 2.0))
     }
 
@@ -127,7 +127,7 @@ class LeapMotionCase {
         pos -= caseThickness
         val cyl1 = Cylinder(pegWidth / 2.0 + pegToCaseOffset, h + caseThickness * 2, arcRes)
             .toCSG()
-            .transformed(Transform.unity().rotX(90.0).translate(pos, -d, -caseThickness))
+            .transformed(Transform.unity().rotX(-90.0).translate(pos, -d, -caseThickness))
         caseOutline = caseOutline!!.difference(cyl1)
         val peg1 = pegToFront().transformed(Transform.unity().translate(pos, h, 0.0))
         val peg2 = pegToBack().transformed(Transform.unity().translate(pos + pegWidth, 0.0, 0.0))

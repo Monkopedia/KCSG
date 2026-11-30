@@ -40,7 +40,8 @@ class OpenScadOracleAgreementTest {
         OracleScenario("transformed_union_chain", 0.08, 0.03, ::transformedUnionChain),
         OracleScenario("hull_tripod", 0.08, 0.03, ::hullTripod),
         OracleScenario("extrude_profile_difference", 0.08, 0.03, ::extrudeProfileDifference),
-        OracleScenario("mirrored_intersection", 0.08, 0.03, ::mirroredIntersection)
+        OracleScenario("mirrored_intersection", 0.08, 0.03, ::mirroredIntersection),
+        OracleScenario("signed_rotation_union", 0.01, 0.01, ::signedRotationUnion)
     )
 
     @Before
@@ -211,6 +212,25 @@ class OpenScadOracleAgreementTest {
             .transformed(Transform.unity().mirror(Plane.XZ_PLANE))
         val union = left.union(right)
         return union.intersect(sphere(0.15, 0.0, 0.0, 1.1))
+    }
+
+    /**
+     * Off-origin boxes under non-symmetric rotations: rotating by -angle instead of +angle, or
+     * composing rot(x, y, z) in the reverse order, moves the bounds by far more than the
+     * tolerance, unlike [transformedUnionChain] whose parts are centred so +/- give equal
+     * AABBs (#112).
+     */
+    private fun signedRotationUnion(): CSG {
+        val core = cube(0.0, 0.0, 0.0, 2.2)
+        val arm = Cube(
+            center = Vector3d.xyz(1.6, 0.0, 0.0),
+            dimensions = Vector3d.xyz(1.2, 0.4, 0.5)
+        ).toCSG().transformed(Transform.unity().rotZ(35.0))
+        val post = Cube(
+            center = Vector3d.xyz(0.0, 0.0, 1.5),
+            dimensions = Vector3d.xyz(0.4, 0.6, 0.8)
+        ).toCSG().transformed(Transform.unity().rot(25.0, 50.0, 20.0))
+        return core.union(arm).union(post)
     }
 
     private fun cube(x: Double, y: Double, z: Double, size: Double): CSG {

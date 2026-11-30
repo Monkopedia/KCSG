@@ -48,13 +48,13 @@ class QuadrocopterPlatform {
         for (i in 1..3) {
             armHolders = armHolders.union(
                 armHolderPrototype.transformed(
-                    Transform.unity().rotZ((i * 90).toDouble())
+                    Transform.unity().rotZ(-((i * 90).toDouble()))
                 )
             )
         }
         var cross = Cube(platformRadius * 2, platformBorderThickness, platformThickness).toCSG()
             .transformed(Transform.unity().translateZ(platformThickness / 2.0))
-        cross = cross.union(cross.transformed(Transform.unity().rotZ(90.0)))
+        cross = cross.union(cross.transformed(Transform.unity().rotZ(-90.0)))
         platform = platform.union(armHolders, cross)
         return platform
     }
