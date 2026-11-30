@@ -40,18 +40,19 @@ class TransformTest {
 
     @Test
     fun axisRotationOverloads() {
+        // Right-handed since 0.6.0 (#112); see RotationConventionTest for the full convention.
         assertVectorClose(
-            Vector3d.xyz(0.0, 0.0, -1.0),
+            Vector3d.xyz(0.0, 0.0, 1.0),
             Transform.unity().rotX(90.0).transform(Vector3d.Y_ONE),
             ROTATION_EPS,
         )
         assertVectorClose(
-            Vector3d.xyz(0.0, 0.0, 1.0),
+            Vector3d.xyz(0.0, 0.0, -1.0),
             Transform.unity().rotY(90.0).transform(Vector3d.X_ONE),
             ROTATION_EPS,
         )
         assertVectorClose(
-            Vector3d.xyz(0.0, -1.0, 0.0),
+            Vector3d.xyz(0.0, 1.0, 0.0),
             Transform.unity().rotZ(90.0).transform(Vector3d.X_ONE),
             ROTATION_EPS,
         )

@@ -125,6 +125,46 @@ class KcsgBuilderTest {
     }
 
     @Test
+    @Suppress("DEPRECATION")
+    fun cacheKeyDependsOnRotationConvention() {
+        withTempDir("kcsg-builder-rotation-key") { tempDir ->
+            val stlPath = childPath(tempDir, "mesh.stl")
+            FileUtil.toStlFile(stlPath, Cube(1.0).toCSG())
+            val imported = object : ImportedScript {
+                override val exports: Collection<String> = emptyList()
+                override val targets: Collection<String> = emptyList()
+                override fun get(name: String): CSG = error("unused")
+            }
+
+            fun storedKeys(legacy: Boolean): List<String> {
+                Transform.legacyRotation = legacy
+                val builder = TestBuilder(stlPath = stlPath, importedScript = imported, cachingEnabled = true)
+                val rotated by builder.csg(allowCaching = true) {
+                    Cube(Vector3d.xyz(1.5, 0.0, 0.0), Vector3d.xyz(1.0, 0.4, 0.4)).toCSG()
+                        .rot(0.0, 0.0, 30.0)
+                }
+                val plain by builder.csg(allowCaching = true) { cube(1.0).toCSG() }
+                rotated.polygons
+                plain.polygons
+                return builder.cacheStores.toList()
+            }
+
+            try {
+                val current = storedKeys(legacy = false)
+                val legacy = storedKeys(legacy = true)
+                assertEquals(2, current.size)
+                assertEquals(2, legacy.size)
+                // A disk cache filled under one convention never answers a lookup made under
+                // the other, for rotated and rotation-free properties alike (#112).
+                assertTrue(current.intersect(legacy.toSet()).isEmpty())
+                assertEquals(legacy, storedKeys(legacy = true))
+            } finally {
+                Transform.legacyRotation = false
+            }
+        }
+    }
+
+    @Test
     fun exportByPropertyReferenceAndDefaultCacheImplementations() {
         withTempDir("kcsg-builder-default-cache") { tempDir ->
             val stlPath = childPath(tempDir, "mesh.stl")

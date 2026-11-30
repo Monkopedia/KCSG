@@ -47,7 +47,7 @@ class ServoToServoConnector {
             Vector3d.xy(0.0, h)
         )
         val fork2 =
-            fork.transformed(Transform.unity().rotZ(180.0).translateX(-sth).translateY(sd + th * 2))
+            fork.transformed(Transform.unity().rotZ(-180.0).translateX(-sth).translateY(sd + th * 2))
         return fork.union(fork2)
     }
 

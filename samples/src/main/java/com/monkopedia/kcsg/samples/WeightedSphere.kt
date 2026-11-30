@@ -59,7 +59,7 @@ class WeightedSphere {
             w
         }.transformed(
             Transform.unity().scale(0.1)
-        ).transformed(Transform.unity().translateX(1.0).rotZ(90.0))
+        ).transformed(Transform.unity().translateX(1.0).rotZ(-90.0))
         //                    weighted(new XModifier(true)).
         //                    weighted(new UnityModifier()).
         result = morphed

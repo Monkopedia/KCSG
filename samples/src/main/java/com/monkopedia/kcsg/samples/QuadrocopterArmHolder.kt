@@ -47,7 +47,7 @@ class QuadrocopterArmHolder {
             .transformed(Transform.unity().translateZ(armHeight / 2.0))
         arm = Cylinder(armHeight / 2.0, holderCubeDepth, 32).toCSG()
             .transformed(
-                Transform.unity().rotX(90.0).translate(0.0, 0.0, -holderCubeDepth / 2.0)
+                Transform.unity().rotX(-90.0).translate(0.0, 0.0, -holderCubeDepth / 2.0)
                     .scaleX(armScaleFactor)
             ).union(arm)
         var holder = holderCube.difference(
@@ -62,7 +62,7 @@ class QuadrocopterArmHolder {
                     -holderCubeWidth / 2.0,
                     -holderCubeDepth,
                     -holderTopRailWidth / 2.0 + holderCubeHeight / 2.0 - holderTopRailSpacing
-                ).rotX(90.0).rotZ(30.0)
+                ).rotX(-90.0).rotZ(-30.0)
             )
         holderTopRail = holderTopRail.union(
             holderTopRail.transformed(
@@ -79,7 +79,7 @@ class QuadrocopterArmHolder {
                 Transform.unity().translateZ(4 * holderWallThickness)
             )
         ).transformed(
-            Transform.unity().rotZ(-90.0)
+            Transform.unity().rotZ(90.0)
         )
     }
 

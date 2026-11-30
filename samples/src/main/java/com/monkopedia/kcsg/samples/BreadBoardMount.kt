@@ -58,14 +58,14 @@ class BreadBoardMount {
             Vector3d.ZERO,
             Vector3d.xyz(breadBoardWidth / 2 + 10, 3.0, bottomThickness)
         ).toCSG().transformed(
-            Transform.unity().rotZ(37.8)
+            Transform.unity().rotZ(-37.8)
                 .translate(breadBoardWidth / 4 + 5, 0.0, bottomThickness / 2)
         )
         val third = Cube(
             Vector3d.ZERO,
             Vector3d.xyz(breadBoardWidth / 2 + 10, 3.0, bottomThickness)
         ).toCSG().transformed(
-            Transform.unity().rotZ(-37.8)
+            Transform.unity().rotZ(37.8)
                 .translate(breadBoardWidth / 4 + 5, 0.0, bottomThickness / 2)
         )
         return first.union(second).union(third)
@@ -93,7 +93,7 @@ class BreadBoardMount {
             )
         )
         val first = firstA.union(firstB)
-        val second = first.transformed(Transform.unity().rotX(180.0).translateZ(-bottomThickness))
+        val second = first.transformed(Transform.unity().rotX(-180.0).translateZ(-bottomThickness))
         return first.union(second)
     }
 

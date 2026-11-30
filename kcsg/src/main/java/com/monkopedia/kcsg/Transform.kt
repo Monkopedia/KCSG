@@ -56,6 +56,10 @@ import kotlin.math.sin
  * Transform t = Transform.unity().rotX(45).translate(2,1,0);
 </pre></blockquote> *
  *
+ * Rotations are right-handed and [rot] with three angles composes like OpenSCAD's
+ * `rotate([x, y, z])`. The pre-0.6.0 convention is available temporarily through
+ * [legacyRotation].
+ *
  * **TODO:** use quaternions for rotations.
  */
 class Transform {
@@ -97,7 +101,12 @@ class Transform {
     }
 
     /**
-     * Applies rotation operation around the x axis to this transform.
+     * Applies a rotation about the x axis to this transform.
+     *
+     * Right-handed, matching OpenSCAD `rotate([degrees, 0, 0])` and
+     * `rot(Vector3d.ZERO, Vector3d.X_ONE, degrees)`: a positive angle turns +Y towards +Z
+     * (counter-clockwise looking down the axis towards the origin). Before 0.6.0 this turned
+     * the other way; see [legacyRotation].
      *
      * @param degrees degrees
      * @return this transform
@@ -105,7 +114,7 @@ class Transform {
     fun rotX(degrees: Double): Transform {
         val radians = degrees * PI * (1.0 / 180.0)
         val cos = cos(radians)
-        val sin = sin(radians)
+        val sin = rotationSin(radians)
         val elemenents = doubleArrayOf(
             1.0,
             0.0,
@@ -113,10 +122,10 @@ class Transform {
             0.0,
             0.0,
             cos,
-            sin,
-            0.0,
-            0.0,
             -sin,
+            0.0,
+            0.0,
+            sin,
             cos,
             0.0,
             0.0,
@@ -129,7 +138,11 @@ class Transform {
     }
 
     /**
-     * Applies rotation operation around the y axis to this transform.
+     * Applies a rotation about the y axis to this transform.
+     *
+     * Right-handed, matching OpenSCAD `rotate([0, degrees, 0])` and
+     * `rot(Vector3d.ZERO, Vector3d.Y_ONE, degrees)`: a positive angle turns +Z towards +X.
+     * Before 0.6.0 this turned the other way; see [legacyRotation].
      *
      * @param degrees degrees
      *
@@ -138,16 +151,20 @@ class Transform {
     fun rotY(degrees: Double): Transform {
         val radians = degrees * PI * (1.0 / 180.0)
         val cos = cos(radians)
-        val sin = sin(radians)
+        val sin = rotationSin(radians)
         val elemenents = doubleArrayOf(
-            cos, 0.0, -sin, 0.0, 0.0, 1.0, 0.0, 0.0, sin, 0.0, cos, 0.0, 0.0, 0.0, 0.0, 1.0
+            cos, 0.0, sin, 0.0, 0.0, 1.0, 0.0, 0.0, -sin, 0.0, cos, 0.0, 0.0, 0.0, 0.0, 1.0
         )
         m *= Matrix4d(elemenents)
         return this
     }
 
     /**
-     * Applies rotation operation around the z axis to this transform.
+     * Applies a rotation about the z axis to this transform.
+     *
+     * Right-handed, matching OpenSCAD `rotate([0, 0, degrees])` and
+     * `rot(Vector3d.ZERO, Vector3d.Z_ONE, degrees)`: a positive angle turns +X towards +Y.
+     * Before 0.6.0 this turned the other way; see [legacyRotation].
      *
      * @param degrees degrees
      *
@@ -156,16 +173,29 @@ class Transform {
     fun rotZ(degrees: Double): Transform {
         val radians = degrees * PI * (1.0 / 180.0)
         val cos = cos(radians)
-        val sin = sin(radians)
+        val sin = rotationSin(radians)
         val elemenents = doubleArrayOf(
-            cos, sin, 0.0, 0.0, -sin, cos, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0
+            cos, -sin, 0.0, 0.0, sin, cos, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0
         )
         m *= Matrix4d(elemenents)
         return this
     }
 
     /**
+     * Sine for the [rotX]/[rotY]/[rotZ] matrices, which are written in the right-handed form.
+     * Negating it (an exact operation) yields the pre-0.6.0 left-handed matrices bit for bit.
+     */
+    private fun rotationSin(radians: Double): Double {
+        return if (useLegacyRotation()) -sin(radians) else sin(radians)
+    }
+
+    /**
      * Applies a rotation operation to this transform.
+     *
+     * Matches OpenSCAD `rotate([x, y, z])`: the rotation about X is applied first, then Y,
+     * then Z, each about the fixed world axes and each right-handed (see [rotX]). Equivalent to
+     * `rotZ(z).rotY(y).rotX(x)`. Before 0.6.0 the order and the direction were both reversed,
+     * which made this the inverse of OpenSCAD's rotation; see [legacyRotation].
      *
      * @param x x axis rotation (degrees)
      * @param y y axis rotation (degrees)
@@ -174,19 +204,22 @@ class Transform {
      * @return this transform
      */
     fun rot(x: Double, y: Double, z: Double): Transform {
-        return rotX(x).rotY(y).rotZ(z)
+        return if (useLegacyRotation()) {
+            rotX(x).rotY(y).rotZ(z)
+        } else {
+            rotZ(z).rotY(y).rotX(x)
+        }
     }
 
     /**
-     * Applies a rotation operation to this transform.
+     * Applies a rotation operation to this transform; same as `rot(vec.x, vec.y, vec.z)`.
      *
      * @param vec axis rotation for x, y, z (degrees)
      *
      * @return this transform
      */
     fun rot(vec: Vector3d): Transform {
-        // TODO: use quaternions
-        return rotX(vec.x).rotY(vec.y).rotZ(vec.z)
+        return rot(vec.x, vec.y, vec.z)
     }
 
     /**
@@ -645,6 +678,58 @@ class Transform {
 
     companion object {
         /**
+         * **Deprecated, temporary, and removed in 0.7.0.** Restores the pre-0.6.0 rotation
+         * convention for [rotX], [rotY], [rotZ], [rot] (three angles) and [rot] (vector):
+         * left-handed (clockwise) single-axis rotations, and `rot(x, y, z)` composed as
+         * `rotX(x).rotY(y).rotZ(z)`, i.e. the inverse of OpenSCAD's `rotate([x, y, z])`.
+         *
+         * This is one process-wide switch with no synchronisation; set it once at startup,
+         * before building geometry. Rotations about an explicit axis (`rot(axisPos, axisDir,
+         * degrees)`) and `rot(from, to)` are right-handed in both modes and unaffected. The
+         * first rotation built while it is set logs a one-time deprecation warning through
+         * [Logger].
+         *
+         * To migrate instead, negate every `rotX`/`rotY`/`rotZ` angle, and replace
+         * `rot(x, y, z)` with `rotX(-x).rotY(-y).rotZ(-z)` (identical matrices), or keep it as
+         * written if it was meant to match OpenSCAD's `rotate([x, y, z])`.
+         */
+        @Deprecated(LEGACY_ROTATION_DEPRECATION)
+        var legacyRotation: Boolean
+            get() = legacyRotationEnabled
+            set(value) {
+                legacyRotationEnabled = value
+            }
+
+        /** Backing state for [legacyRotation], read without tripping its deprecation. */
+        internal var legacyRotationEnabled: Boolean = false
+            private set
+
+        private var legacyRotationWarned = false
+
+        /** Whether rotations use the legacy convention, logging the deprecation once if so. */
+        internal fun useLegacyRotation(): Boolean {
+            if (!legacyRotationEnabled) {
+                return false
+            }
+            if (!legacyRotationWarned) {
+                legacyRotationWarned = true
+                Logger.warn(
+                    "KCSG.Transform",
+                    "Transform.legacyRotation is deprecated and will be removed in kcsg 0.7.0. " +
+                        "It restores the pre-0.6.0 rotation convention (left-handed rotX/rotY/" +
+                        "rotZ, reversed rot(x, y, z) order). Negate rotX/rotY/rotZ angles and " +
+                        "use the OpenSCAD-compatible rot(x, y, z) instead."
+                )
+            }
+            return true
+        }
+
+        /** Lets tests observe the one-time warning again; not part of the public API. */
+        internal fun resetLegacyRotationWarning() {
+            legacyRotationWarned = false
+        }
+
+        /**
          * Returns a new transform based on the specified matrix values (4x4).
          *
          * @param values 16 double values that represent the transformation matrix
@@ -665,3 +750,7 @@ class Transform {
         }
     }
 }
+
+private const val LEGACY_ROTATION_DEPRECATION =
+    "Temporary switch back to the pre-0.6.0 rotation convention; removed in 0.7.0. " +
+        "Negate rotX/rotY/rotZ angles and use the OpenSCAD-compatible rot(x, y, z) instead."

@@ -41,7 +41,7 @@ class HexaMail {
                 }
                 if (numEdges % 2 != 0) {
                     part2 = part2.transformed(
-                        Transform.unity().rotZ(360.0 / numEdges * 0.5)
+                        Transform.unity().rotZ(-(360.0 / numEdges * 0.5))
                     )
                 }
                 part2 = part2.transformed(

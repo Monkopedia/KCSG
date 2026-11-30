@@ -38,12 +38,12 @@ class MoebiusStairs {
         var i = 1
         while (i <= n * 2) {
             val deg = i * 360.0 / n
-            val rot1 = Transform.unity().rotZ(deg)
+            val rot1 = Transform.unity().rotZ(-deg)
             val translate1 = Transform.unity().translate(
                 -20 + 5 * sin(i * 360.0 * (twists + .5) / n), 0.0,
                 8 * cos(i * 360 * (twists + .5) / n)
             )
-            val rot2 = Transform.unity().rotX(90 - tilt)
+            val rot2 = Transform.unity().rotX(-(90 - tilt))
             val finalTransform = rot1.apply(translate1).apply(rot2)
             var cube = Cube(
                 3 + abs(8.0 * cos(30 + (twists + 0.5) * deg)),

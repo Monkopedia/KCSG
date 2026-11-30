@@ -78,7 +78,7 @@ class ServoHead {
         for (i in 0 until toothCount) {
             var tooth: CSG? = servoTooth()
             val translate = Transform.unity().translateY(headDiameter / 2 - toothHeight + clear)
-            val rot = Transform.unity().rotZ(i * (360.0 / toothCount))
+            val rot = Transform.unity().rotZ(-(i * (360.0 / toothCount)))
             tooth = tooth!!.transformed(rot.apply(translate))
             result = result?.union(tooth) ?: tooth
         }
@@ -95,7 +95,7 @@ class ServoHead {
         val head = servoHeadMale()
         val headFinal = cyl1.difference(cyl2).difference(head!!)
         return headFinal.transformed(
-            Transform.unity().rotX(180.0).translateZ(-headHeight - headThickness)
+            Transform.unity().rotX(-180.0).translateZ(-headHeight - headThickness)
         )
     }
 

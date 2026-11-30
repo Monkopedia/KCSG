@@ -34,7 +34,7 @@ class Hinge {
             Cylinder(getJointRadius(), 0.0, getConeLength(), getResolution())
                 .toCSG().transformed(
                     Transform.unity().translateZ(-getJointLength() * 0.5)
-                        .rotX(180.0)
+                        .rotX(-180.0)
                 )
         val sideCones = sideConeL.union(sideConeR)
         val conesAndCyl = sideCones.hull()

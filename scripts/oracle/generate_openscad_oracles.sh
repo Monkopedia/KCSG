@@ -162,6 +162,7 @@ declare -a SCENARIOS=(
     "hull_tripod"
     "extrude_profile_difference"
     "mirrored_intersection"
+    "signed_rotation_union"
 )
 
 rm -rf "$OUTPUT_DIR"

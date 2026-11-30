@@ -552,6 +552,10 @@ final class com.monkopedia.kcsg/Transform { // com.monkopedia.kcsg/Transform|nul
     final fun translateZ(kotlin/Double): com.monkopedia.kcsg/Transform // com.monkopedia.kcsg/Transform.translateZ|translateZ(kotlin.Double){}[0]
 
     final object Companion { // com.monkopedia.kcsg/Transform.Companion|null[0]
+        final var legacyRotation // com.monkopedia.kcsg/Transform.Companion.legacyRotation|{}legacyRotation[0]
+            final fun <get-legacyRotation>(): kotlin/Boolean // com.monkopedia.kcsg/Transform.Companion.legacyRotation.<get-legacyRotation>|<get-legacyRotation>(){}[0]
+            final fun <set-legacyRotation>(kotlin/Boolean) // com.monkopedia.kcsg/Transform.Companion.legacyRotation.<set-legacyRotation>|<set-legacyRotation>(kotlin.Boolean){}[0]
+
         final fun from(kotlin/DoubleArray...): com.monkopedia.kcsg/Transform // com.monkopedia.kcsg/Transform.Companion.from|from(kotlin.DoubleArray...){}[0]
         final fun unity(): com.monkopedia.kcsg/Transform // com.monkopedia.kcsg/Transform.Companion.unity|unity(){}[0]
     }

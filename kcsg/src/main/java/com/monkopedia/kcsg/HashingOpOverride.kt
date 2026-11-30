@@ -12,7 +12,8 @@ import kotlinx.io.readByteArray
  * a SHA-256 digest. The digest ([hash]) is the cache key `csgs` uses for its on-disk STL cache, so
  * two builds may share a key only if they would produce the same solid.
  *
- * Keying: the digest covers a format-version tag followed by one record per call
+ * Keying: the digest covers a format-version tag, then the rotation convention in effect when
+ * the instance was created ([Transform.legacyRotation]), followed by one record per call
  * ([operation], [bounds], [double], [file], [source]). Each record is the call kind, the
  * operation name and the argument count, then each argument as a tagged value. Every
  * variable-length field (tags, strings, stream/file contents, list sizes) is length-prefixed so
@@ -30,6 +31,13 @@ import kotlinx.io.readByteArray
  * Invalidation: there is no invalidation of entries; a changed input changes the key, so the old
  * entry is simply never looked up again. Bump [FORMAT_VERSION] whenever the encoding changes so
  * keys from an older encoding can never be matched by the new one.
+ *
+ * The rotation-convention tag exists because the same script means different geometry under
+ * the two conventions, and not every rotation reaches the digest as a matrix: a builder may
+ * branch on the convention, or a primitive hashed by its parameters may rotate internally.
+ * Folding the mode in keeps a result built under one convention from ever being served under
+ * the other. v3 (0.6.0) added the tag and so also retires every key written by 0.5.x, which
+ * was built under what is now the legacy convention.
  */
 class HashingOpOverride : OpOverride {
     private val sha256 = Sha256()
@@ -38,7 +46,12 @@ class HashingOpOverride : OpOverride {
     private val fileSystem: FileSystem = SystemFileSystem
 
     init {
-        updateHash(bytes { writeTag(FORMAT_VERSION) })
+        updateHash(
+            bytes {
+                writeTag(FORMAT_VERSION)
+                writeTag(if (Transform.legacyRotationEnabled) "rot:legacy" else "rot:openscad")
+            }
+        )
     }
 
     fun hash(): String {
@@ -252,7 +265,7 @@ class HashingOpOverride : OpOverride {
 }
 
 /** Leads every [HashingOpOverride] digest; bump when the encoding changes (see its class doc). */
-private const val FORMAT_VERSION = "kcsg-hash-v2"
+private const val FORMAT_VERSION = "kcsg-hash-v3"
 
 private fun ByteArray.toHexString(): String {
     val digits = "0123456789abcdef"

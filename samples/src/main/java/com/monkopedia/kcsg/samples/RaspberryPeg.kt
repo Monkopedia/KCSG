@@ -97,6 +97,6 @@ object RaspberryPeg {
             )
         )
         return pegPoints.transformed(Transform.unity().translateX(-outerOffset))
-            .transformed(Transform.unity().rotX(90.0).translateZ(-pegDepth / 2))
+            .transformed(Transform.unity().rotX(-90.0).translateZ(-pegDepth / 2))
     }
 }

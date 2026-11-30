@@ -68,7 +68,7 @@ class QuadrocopterLadingGearsAndHolders {
         leg = leg.weighted(translateWeight)
             .transformed(
                 Transform.unity().scale(0.6, 1.0, 0.6)
-            ).weighted(UnityModifier()).transformed(Transform.unity().rotY(90.0))
+            ).weighted(UnityModifier()).transformed(Transform.unity().rotY(-90.0))
         //                weighted(translateWeight).transformed(unity().translateX(-50)).
         return leg.union(landingGearHead).difference(
             platformReplacement.transformed(
@@ -93,7 +93,7 @@ class QuadrocopterLadingGearsAndHolders {
             Vector3d.xy(-depth, bottomThickness),
             Vector3d.xy(-depth - bottomThickness, bottomThickness * 0.5),
             Vector3d.xy(-depth, 0.0)
-        ).transformed(Transform.unity().rotY(270.0)).transformed(
+        ).transformed(Transform.unity().rotY(-270.0)).transformed(
             Transform.unity().translateX(-landingGearWidth * 0.5)
         )
     }

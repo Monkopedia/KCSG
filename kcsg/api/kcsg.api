@@ -517,6 +517,8 @@ public final class com/monkopedia/kcsg/Transform {
 
 public final class com/monkopedia/kcsg/Transform$Companion {
 	public final fun from ([D)Lcom/monkopedia/kcsg/Transform;
+	public final fun getLegacyRotation ()Z
+	public final fun setLegacyRotation (Z)V
 	public final fun unity ()Lcom/monkopedia/kcsg/Transform;
 }
 

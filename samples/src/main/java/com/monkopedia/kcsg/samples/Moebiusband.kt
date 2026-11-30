@@ -31,7 +31,7 @@ class Moebiusband {
         val facets: MutableList<CSG> = ArrayList()
         var prev: CSG? = null
         for (i in 0..9) {
-            val t = Transform.unity().translateZ(2.0).rotZ(i.toDouble())
+            val t = Transform.unity().translateZ(2.0).rotZ(-(i.toDouble()))
             val facet: CSG = Extrude.points(Vector3d.xyz(0.0, 0.0, 1.0), points)
             if (prev != null) {
                 facets.add(facet.union(prev).hull())

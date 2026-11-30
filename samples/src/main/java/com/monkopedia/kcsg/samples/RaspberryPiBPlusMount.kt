@@ -94,7 +94,7 @@ object RaspberryPiBPlusMount {
             Vector3d.xy(boardWidth - innerOffset, 0 + innerOffset)
         )
         return outer.difference(inner).transformed(
-            Transform.unity().rotX(180.0).translateY(
+            Transform.unity().rotX(-180.0).translateY(
                 -boardHeight
             )
         )
@@ -120,13 +120,13 @@ object RaspberryPiBPlusMount {
                         boardHeight,
                         -bottomThickness
                     )
-                        .rotZ(90.0)
+                        .rotZ(-90.0)
                 )
         val peg3 = RaspberryPeg.peg()
             .transformed(
                 Transform.unity()
                     .translate(boardWidth - outerOffset, boardHeight, -bottomThickness)
-                    .rotZ(90.0)
+                    .rotZ(-90.0)
             )
 
 //        translate([bw,outer_offset,0])
@@ -134,18 +134,18 @@ object RaspberryPiBPlusMount {
         val peg4 = RaspberryPeg.peg().transformed(
             Transform.unity()
                 .translate(boardWidth, boardHeight - outerOffset * 2, -bottomThickness)
-                .rotZ(180.0)
+                .rotZ(-180.0)
         )
         val peg4b = RaspberryPeg.peg()
             .transformed(
                 Transform.unity()
-                    .translate(boardWidth, outerOffset, -bottomThickness).rotZ(180.0)
+                    .translate(boardWidth, outerOffset, -bottomThickness).rotZ(-180.0)
             )
         val peg5 =
             RaspberryPeg.peg().transformed(Transform.unity().scaleY(2.0))
                 .transformed(
                     Transform.unity()
-                        .translate(boardWidth - 19, 0.0, -bottomThickness).rotZ(270.0)
+                        .translate(boardWidth - 19, 0.0, -bottomThickness).rotZ(-270.0)
                 )
         val peg6 = RaspberryPeg.peg()
             .transformed(
@@ -154,7 +154,7 @@ object RaspberryPiBPlusMount {
                     0.0,
                     -bottomThickness
                 )
-                    .rotZ(270.0)
+                    .rotZ(-270.0)
             )
         return board.union(peg1, peg2, peg3, peg4, peg4b, peg5, peg6)
 
@@ -168,7 +168,7 @@ object RaspberryPiBPlusMount {
         // save union as stl
 //        FileUtil.write(Path("sample.stl"), new ServoHead().servoHeadFemale().transformed(Transform.unity().scale(1.0)).toStlString());
         val board = boardAndPegs()
-            .transformed(Transform.unity().rotX(180.0))
+            .transformed(Transform.unity().rotX(-180.0))
         FileUtil.write(
             Path("raspberry-pi-bplus-mount-3mm.stl"),
             board.toStlString()

@@ -119,7 +119,7 @@ class Peg {
             Vector3d.xy(0.0, bh + bt + pth + ptoph)
         )
         return pegPoints.transformed(Transform.unity().translateX(-oo))
-            .transformed(Transform.unity().rotX(90.0).translateZ(-pd / 2))
+            .transformed(Transform.unity().rotX(-90.0).translateZ(-pd / 2))
     }
 
     /**

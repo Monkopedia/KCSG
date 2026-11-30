@@ -6,7 +6,7 @@
 // Not an official JetBrains/Kotlin work; no endorsement implied.
 //
 // Kodee — traced from the official SVG and extruded into relief.
-// Built flat in the XY plane (+Z = front), then stood upright (rotX -90) so it
+// Built flat in the XY plane (+Z = front), then stood upright (rotX 90) so it
 // faces -Y. Single-colour STL, so the face reads through depth: the visor is a
 // recessed pocket, the eye-rings sit proud of it, the pupils are drilled deep,
 // and the smile is a raised bar.
@@ -109,7 +109,7 @@ val kodee by csg {
     val carved = body - visorPocket - pupilLeft - pupilRight
     val faced = carved or eyeRingLeft or eyeRingRight or smile
     // Stand the relief upright, facing -Y.
-    faced.transform { rotX(-90.0) }
+    faced.transform { rotX(90.0) }
 }
 
 export("kodee")
